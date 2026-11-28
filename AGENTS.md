@@ -42,7 +42,10 @@ https://github.com/CARF06/transcription-conseil-communautaire.
 Un `venv` ne se déplace pas et ne se copie pas d'un Mac à l'autre : ses
 chemins sont écrits en dur (après le déplacement hors de OneDrive, `activate`
 ne trouvait plus Python). Il faut le recréer, voir « Changer de Mac » dans
-`GUIDE_INSTALLATION.md`. MLX ≥ 0.30 + macOS ≥ 26.2 utilisent tout seuls les
+`GUIDE_INSTALLATION.md`. Exception : une restauration Time Machine via
+l'Assistant migration, avec le même compte `alex`, garde les mêmes chemins.
+Le `venv` reste alors valide : il suffit de lancer la commande de
+vérification du guide (option A). MLX ≥ 0.30 + macOS ≥ 26.2 utilisent tout seuls les
 accélérateurs neuronaux du GPU des puces M5 (passage M4 → M5 prévu fin 2026),
 sans changer le code ; comparer avec `chronometrage.log`.
 

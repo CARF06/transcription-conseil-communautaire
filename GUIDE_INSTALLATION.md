@@ -82,6 +82,25 @@ Le code tourne tel quel sur toutes les puces Apple. Sur un M5, MLX (version
 neuronaux du processeur graphique : la transcription est plus rapide sans
 aucune modification. Le récapitulatif des temps permet de mesurer le gain.
 
+### Option A — Restauration Time Machine (Assistant migration) : rien à réinstaller
+
+L'Assistant migration remet tout au même chemin : le projet avec son `venv`
+et `hf_token.txt`, les modèles (`~/.cache/huggingface`, environ 9 Go) et
+Homebrew (`/opt/homebrew`). Les trois sont inclus dans la sauvegarde Time
+Machine (vérifié le 28/11/2026 avec `tmutil isexcluded`). Le `venv` reste
+valide, car M4 et M5 sont deux puces Apple de la même architecture.
+
+⚠️ Seule condition : garder le **même nom de compte macOS** (`alex`). Si le
+compte change de nom, les chemins changent → suivre l'option B.
+
+Vérification après la restauration :
+```bash
+cd ~/Claude/"Rapport conseil communautaire" && venv/bin/python -c "import mlx.core as mx, mlx_whisper, pyannote.audio; print('OK, GPU :', mx.default_device())"
+```
+`OK, GPU : Device(gpu, 0)` → c'est prêt. En cas d'erreur → option B, étape 3.
+
+### Option B — Installation neuve (sans Time Machine, ou compte renommé)
+
 1. Sur le nouveau Mac : installer Homebrew, puis `brew install python@3.12 ffmpeg`.
 2. Copier le dossier du projet **sans le dossier `venv`** (ou `git clone` du
    dépôt, puis recopier `hf_token.txt`, les dossiers `Conseil …` et
