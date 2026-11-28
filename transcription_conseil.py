@@ -62,15 +62,17 @@ def telecharger_audio(url: str, dossier: Path) -> Path:
         return fichier
     print("⏬ Téléchargement de l'audio…")
     try:
+        import yt_dlp  # noqa: F401
+    except ImportError:
+        erreur("yt-dlp introuvable dans cet environnement : pip install yt-dlp")
+    try:
+        # yt-dlp du même Python que le script : marche sans activer le venv
         subprocess.run(
-            ["yt-dlp", "-x", "--audio-format", "mp3", "--audio-quality", "0",
-             "--remote-components", "ejs:github",
+            [sys.executable, "-m", "yt_dlp", "-x", "--audio-format", "mp3",
+             "--audio-quality", "0", "--remote-components", "ejs:github",
              "-o", str(dossier / "audio.%(ext)s"), url],
             check=True,
         )
-    except FileNotFoundError:
-        erreur("yt-dlp introuvable. Activez le venv (source venv/bin/activate) "
-               "ou installez-le : pip install yt-dlp")
     except subprocess.CalledProcessError:
         erreur("Échec du téléchargement YouTube. Causes fréquentes :\n"
                "  - yt-dlp trop ancien (YouTube change souvent) : pip install -U yt-dlp\n"
@@ -99,7 +101,7 @@ def volume_moyen(source: Path, filtre: str) -> float | None:
 def phase_inversee(source: Path) -> bool:
     """Vrai si les canaux gauche/droit s'annulent quand on les mélange en mono.
 
-    Certaines captations (ex. séance du 25/09/2026) ont un canal en opposition
+    Certaines captations (ex. séance du 23/09/2026) ont un canal en opposition
     de phase : chaque canal seul est normal (~-30 dB) mais la somme mono tombe
     à ~-66 dB, et Whisper ne « voit » alors plus aucune parole.
     """
@@ -412,7 +414,7 @@ def main():
             hf_token = get_token()
         fichier_jeton = Path(__file__).with_name("hf_token.txt")
         if not hf_token and fichier_jeton.exists():
-            # Copie du jeton dans le dossier projet (OneDrive), pour un autre Mac
+            # Copie du jeton dans le dossier projet, pour la passer d'un Mac à l'autre
             hf_token = fichier_jeton.read_text(encoding="utf-8").strip()
         if not hf_token:
             erreur("Jeton Hugging Face manquant : lancez une fois « hf auth login » "

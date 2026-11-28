@@ -6,15 +6,16 @@ Pipeline de transcription + diarisation des conseils communautaires de la CARF
 pour le détail. Commande type :
 
 ```bash
-cd ~/Claude/Projects/"Rapport du Conseil Com"
+cd ~/Claude/"Rapport conseil communautaire"
 source venv/bin/activate
-export HF_TOKEN=hf_xxx   # jeton personnel, à exporter à chaque session shell
 python transcription_conseil.py "URL_YOUTUBE" --intervenants 12 --modele large-v3 --nom "Conseil JJ-MM-AAAA"
 ```
 
 ## Quand Alex donne juste une URL YouTube : tout faire de bout en bout
 1. Date de la séance : `yt-dlp --print "%(title)s | %(upload_date)s" URL`, puis
-   confirmer avec l'appel nominal du début. Dossier `Conseil JJ-MM-AAAA`.
+   confirmer avec l'appel nominal du début. La date de mise en ligne n'est pas
+   forcément celle de la séance : en cas de doute, demander à Alex (la séance
+   O4W3nYsIDZg a d'abord été datée à tort du 25/09 au lieu du 23/09/2026). Dossier `Conseil JJ-MM-AAAA`.
 2. Lancer en arrière-plan (environ 1× la durée de la vidéo avec mlx) :
    `python transcription_conseil.py URL --intervenants 12 --modele large-v3 --nom "Conseil JJ-MM-AAAA"`.
    Le jeton HF est lu automatiquement : variable HF_TOKEN, sinon `hf auth login`
@@ -27,6 +28,23 @@ python transcription_conseil.py "URL_YOUTUBE" --intervenants 12 --modele large-v
    liste des élus ci-dessous. Signaler les locuteurs fusionnés ou inconnus,
    puis relancer le script (instantané) pour appliquer les noms.
 5. Mettre à jour la section « Reste à faire » et donner le temps de traitement.
+6. Si Alex le demande, rédiger le compte rendu pour la description YouTube :
+   `Compte rendu YouTube du conseil communautaire du JJ-MM-AAAA.txt`, avec un
+   sommaire horodaté (chapitres YouTube : 1re ligne à 00:00, ordre croissant,
+   moins de 5 000 caractères au total) et les points clés. Modèle : séance du
+   23-09-2026. Les passages où Whisper saute du texte (ex. n° 1 à 3:06) se
+   retranscrivent à part avec mlx_whisper sur un extrait audio.
+
+## Emplacement et changement de Mac
+Le projet est dans `~/Claude/Rapport conseil communautaire` (sorti de OneDrive
+en novembre 2026 ; l'ancien dossier OneDrive est vide). Code et docs sur
+https://github.com/CARF06/transcription-conseil-communautaire.
+Un `venv` ne se déplace pas et ne se copie pas d'un Mac à l'autre : ses
+chemins sont écrits en dur (après le déplacement hors de OneDrive, `activate`
+ne trouvait plus Python). Il faut le recréer, voir « Changer de Mac » dans
+`GUIDE_INSTALLATION.md`. MLX ≥ 0.30 + macOS ≥ 26.2 utilisent tout seuls les
+accélérateurs neuronaux du GPU des puces M5 (passage M4 → M5 prévu fin 2026),
+sans changer le code ; comparer avec `chronometrage.log`.
 
 ## ⚠️ Doit tourner en natif sur le Mac (Terminal / Claude Code), pas via le pont Cowork
 Le `venv` contient des bibliothèques compilées pour macOS/Apple Silicon (torch,
@@ -105,7 +123,7 @@ Florent CHAMPION a été secrétaire de séance lors des deux dernières séance
 (rôle qui peut tourner d'une séance à l'autre — à confirmer à chaque fois).
 
 ### Reste à faire
-Séance du 25 septembre 2026 (`Conseil 25-09-2026/`, vidéo O4W3nYsIDZg) :
+Séance du 23 septembre 2026 (`Conseil 23-09-2026/`, vidéo O4W3nYsIDZg) :
 audio stéréo en opposition de phase (le script ne garde plus que le canal
 gauche dans ce cas). 10 locuteurs sur 12 ont été nommés d'après le contenu.
 Reste : SPEAKER_02 regroupe plusieurs voix (D. Brouste, G. Spinelli,

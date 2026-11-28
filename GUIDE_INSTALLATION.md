@@ -16,10 +16,10 @@ d'installer un yt-dlp récent, et YouTube bloque les anciennes versions).
 ### b. Environnement et bibliothèques
 
 ```bash
-cd "~/Claude/Projects/Rapport du Conseil Com"
+cd ~/Claude/"Rapport conseil communautaire"
 python3.12 -m venv venv
 source venv/bin/activate
-pip install yt-dlp mlx-whisper faster-whisper pyannote.audio python-docx
+pip install -r requirements.txt
 ```
 
 ### c. Jeton Hugging Face (gratuit, requis pour la diarisation)
@@ -75,6 +75,27 @@ Chaque lancement affiche un récapitulatif des temps par étape, archivé dans
 `travail_transcription/<vidéo>/chronometrage.log`.
 Changer de moteur n'invalide pas le cache : ajoutez `--recalculer` pour retraiter.
 
+## Changer de Mac (ex. MacBook Air M4 → M5)
+
+Le code tourne tel quel sur toutes les puces Apple. Sur un M5, MLX (version
+0.30 ou plus, macOS 26.2 ou plus) utilise automatiquement les accélérateurs
+neuronaux du processeur graphique : la transcription est plus rapide sans
+aucune modification. Le récapitulatif des temps permet de mesurer le gain.
+
+1. Sur le nouveau Mac : installer Homebrew, puis `brew install python@3.12 ffmpeg`.
+2. Copier le dossier du projet **sans le dossier `venv`** (ou `git clone` du
+   dépôt, puis recopier `hf_token.txt`, les dossiers `Conseil …` et
+   `travail_transcription` si vous voulez garder l'historique).
+3. Recréer l'environnement :
+   ```bash
+   cd ~/Claude/"Rapport conseil communautaire" && rm -rf venv && python3.12 -m venv venv && venv/bin/pip install -r requirements.txt
+   ```
+4. Les modèles Whisper et pyannote se retéléchargent seuls au premier lancement
+   (quelques minutes).
+
+⚠️ Ne jamais copier ni déplacer un `venv` : ses chemins sont écrits en dur.
+S'il a été déplacé, `source venv/bin/activate` ne trouve plus Python → le recréer.
+
 ## Dépannage
 
 | Problème | Solution |
@@ -84,7 +105,7 @@ Changer de moteur n'invalide pas le cache : ajoutez `--recalculer` pour retraite
 | Trop lent | Utilisez `--modele small` pour les tests |
 | `yt-dlp` : HTTP 403 Forbidden | `pip install -U yt-dlp` ; si la version reste ancienne, votre Python est < 3.10 → recréez le venv avec python3.12 |
 | Document généré vide (0 seconde de transcription) | L'audio est trop faible pour le détecteur de voix de Whisper (vérifiable avec `ffmpeg -i audio.wav -af volumedetect -f null -` : `mean_volume` en dessous de -50 dB est suspect). Depuis la version du script avec normalisation `loudnorm`, relancez avec `--recalculer` pour retraiter avec le volume corrigé — le cache d'un run à 0 segment n'est sinon jamais recalculé automatiquement |
-| 0 segment ou texte absurde (« Sous-titres réalisés par Amara.org ») alors que le volume est normal | Canaux stéréo en opposition de phase : ils s'annulent au passage en mono. Test : `ffmpeg -i audio.mp3 -af "pan=mono\|c0=0.5*c0+0.5*c1,volumedetect" -f null -` donne ~-66 dB contre ~-30 dB pour un canal seul. Le script le détecte désormais et n'utilise que le canal gauche (message ⚠️ au lancement) ; relancez avec `--recalculer` (cas de la séance du 25/09/2026) |
+| 0 segment ou texte absurde (« Sous-titres réalisés par Amara.org ») alors que le volume est normal | Canaux stéréo en opposition de phase : ils s'annulent au passage en mono. Test : `ffmpeg -i audio.mp3 -af "pan=mono\|c0=0.5*c0+0.5*c1,volumedetect" -f null -` donne ~-66 dB contre ~-30 dB pour un canal seul. Le script le détecte désormais et n'utilise que le canal gauche (message ⚠️ au lancement) ; relancez avec `--recalculer` (cas de la séance du 23/09/2026) |
 
 ## Évolutions possibles (v2)
 
